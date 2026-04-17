@@ -1,0 +1,74 @@
+1.Write a java program to display name and priority of a Thread.
+
+class MyThread extends Thread {
+
+    MyThread(String name, int priority) {
+        super(name);
+        setPriority(priority);
+    }
+
+    public void run() {
+        System.out.println("Thread Name: " + getName());
+        System.out.println("Thread Priority: " + getPriority());
+    }
+}
+
+public class ThreadInfoDemo {
+    public static void main(String[] args) {
+
+        MyThread t1 = new MyThread("Thread-A", Thread.MIN_PRIORITY);
+        MyThread t2 = new MyThread("Thread-B", Thread.NORM_PRIORITY);
+        MyThread t3 = new MyThread("Thread-C", Thread.MAX_PRIORITY);
+
+        t1.start();
+        t2.start();
+        t3.start();
+    }
+} 
+
+
+2. Write a SERVLET program which counts how many times a user has visited a web
+page. If user is visiting the page for the first time, display a welcome message. If the
+user is revisiting the page, display the number of times visited. (Use Cookie)
+
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+
+public class VisitCounterServlet extends HttpServlet {
+
+    public void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        int count = 0;
+
+        Cookie[] cookies = request.getCookies();
+        Cookie visitCookie = null;
+
+        if (cookies != null) {
+            for (Cookie c : cookies) {
+                if (c.getName().equals("visitCount")) {
+                    visitCookie = c;
+                    break;
+                }
+            }
+        }
+
+        if (visitCookie == null) {
+            count = 1;
+            out.println("<h2>Welcome! This is your first visit.</h2>");
+        } else {
+            count = Integer.parseInt(visitCookie.getValue());
+            count++;
+
+            out.println("<h2>You have visited this page " + count + " times.</h2>");
+        }
+
+        Cookie newCookie = new Cookie("visitCount", String.valueOf(count));
+        newCookie.setMaxAge(60 * 60 * 24 * 365); // 1 year
+        response.addCookie(newCookie);
+    }
+}

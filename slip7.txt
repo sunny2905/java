@@ -1,0 +1,113 @@
+1. Write a java program that implements a multi-thread application that has three threads.
+First thread generates random integer number after every one second, if the number is
+even; second thread computes the square of that number and print it. If the number is
+odd, the third thread computes the of cube of that number and print it.
+
+import java.util.Random;
+
+class NumberGenerator extends Thread {
+    public void run() {
+        Random r = new Random();
+
+        while (true) {
+            int num = r.nextInt(100); // random number (0-99)
+            System.out.println("Generated Number: " + num);
+
+            if (num % 2 == 0) {
+                new SquareThread(num).start();
+            } else {
+                new CubeThread(num).start();
+            }
+
+            try {
+                Thread.sleep(1000); // 1 second delay
+            } catch (InterruptedException e) {
+                System.out.println(e);
+            }
+        }
+    }
+}
+
+class SquareThread extends Thread {
+    int number;
+
+    SquareThread(int number) {
+        this.number = number;
+    }
+
+    public void run() {
+        System.out.println("Square: " + (number * number));
+    }
+}
+
+class CubeThread extends Thread {
+    int number;
+
+    CubeThread(int number) {
+        this.number = number;
+    }
+
+    public void run() {
+        System.out.println("Cube: " + (number * number * number));
+    }
+}
+
+public class MultiThreadDemo {
+    public static void main(String[] args) {
+        new NumberGenerator().start();
+    }
+}
+
+
+2. Write a java program for the following:
+i. To create a Product(Pid, Pname, Price) table.
+ii. Insert at least five records into the table.
+iii. Display all the records from a table.
+
+
+import java.sql.*;
+
+public class ProductDB {
+    public static void main(String[] args) {
+        try {
+            // Load Driver
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            // Connect to Database
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            Statement stmt = con.createStatement();
+
+            // i. Create Table
+            String createTable = "CREATE TABLE IF NOT EXISTS Product (" +
+                                 "Pid INT PRIMARY KEY, " +
+                                 "Pname VARCHAR(50), " +
+                                 "Price DOUBLE)";
+            stmt.executeUpdate(createTable);
+
+            // ii. Insert Records
+            stmt.executeUpdate("INSERT INTO Product VALUES (1, 'Pen', 10)");
+            stmt.executeUpdate("INSERT INTO Product VALUES (2, 'Book', 50)");
+            stmt.executeUpdate("INSERT INTO Product VALUES (3, 'Pencil', 5)");
+            stmt.executeUpdate("INSERT INTO Product VALUES (4, 'Eraser', 3)");
+            stmt.executeUpdate("INSERT INTO Product VALUES (5, 'Bag', 500)");
+
+            // iii. Display Records
+            ResultSet rs = stmt.executeQuery("SELECT * FROM Product");
+
+            System.out.println("Product Details:");
+            while (rs.next()) {
+                System.out.println(
+                    rs.getInt("Pid") + " " +
+                    rs.getString("Pname") + " " +
+                    rs.getDouble("Price")
+                );
+            }
+
+            con.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}

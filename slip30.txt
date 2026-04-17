@@ -1,0 +1,122 @@
+1. Write a java program for the implementation of synchronization
+
+
+
+class Table {
+
+    synchronized void printTable(int n) {
+        for (int i = 1; i <= 5; i++) {
+            System.out.println(n + " x " + i + " = " + (n * i));
+
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                System.out.println(e);
+            }
+        }
+    }
+}
+
+class MyThread1 extends Thread {
+    Table t;
+
+    MyThread1(Table t) {
+        this.t = t;
+    }
+
+    public void run() {
+        t.printTable(5);
+    }
+}
+
+class MyThread2 extends Thread {
+    Table t;
+
+    MyThread2(Table t) {
+        this.t = t;
+    }
+
+    public void run() {
+        t.printTable(10);
+    }
+}
+
+public class SynchronizationDemo {
+    public static void main(String[] args) {
+
+        Table obj = new Table();
+
+        MyThread1 t1 = new MyThread1(obj);
+        MyThread2 t2 = new MyThread2(obj);
+
+        t1.start();
+        t2.start();
+    }
+}
+
+
+
+
+2. Write a Java Program for the implementation of scrollable ResultSet. Assume Teacher
+table with attributes (TID, TName, Salary) is already created
+
+import java.sql.*;
+
+public class ScrollableResultSetDemo {
+    public static void main(String[] args) {
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            Statement stmt = con.createStatement(
+                ResultSet.TYPE_SCROLL_INSENSITIVE,
+                ResultSet.CONCUR_READ_ONLY
+            );
+
+            ResultSet rs = stmt.executeQuery("SELECT * FROM Teacher");
+
+            System.out.println("FORWARD TRAVERSAL:");
+            rs.beforeFirst();
+
+            while (rs.next()) {
+                System.out.println(rs.getInt("TID") + " " +
+                                   rs.getString("TName") + " " +
+                                   rs.getDouble("Salary"));
+            }
+
+            System.out.println("\nBACKWARD TRAVERSAL:");
+            rs.afterLast();
+
+            while (rs.previous()) {
+                System.out.println(rs.getInt("TID") + " " +
+                                   rs.getString("TName") + " " +
+                                   rs.getDouble("Salary"));
+            }
+
+            System.out.println("\nFIRST RECORD:");
+            rs.first();
+            System.out.println(rs.getInt("TID") + " " +
+                               rs.getString("TName") + " " +
+                               rs.getDouble("Salary"));
+
+            System.out.println("\nLAST RECORD:");
+            rs.last();
+            System.out.println(rs.getInt("TID") + " " +
+                               rs.getString("TName") + " " +
+                               rs.getDouble("Salary"));
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+
+
+
+

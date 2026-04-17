@@ -1,0 +1,140 @@
+1. Write a JSP program to check whether given number is Perfect or not. (Use Include
+directive).
+
+index.jsp
+
+<html>
+<head>
+    <title>Perfect Number Check</title>
+</head>
+<body>
+
+<h2>Check Perfect Number</h2>
+
+<form action="result.jsp" method="post">
+    Enter Number:
+    <input type="text" name="num">
+    <input type="submit" value="Check">
+</form>
+
+</body>
+</html>
+
+result.jsp
+
+<%@ page import="java.io.*" %>
+<%@ include file="logic.jsp" %>
+
+<html>
+<head>
+    <title>Result</title>
+</head>
+<body>
+
+<%
+    int n = Integer.parseInt(request.getParameter("num"));
+
+    int sum = 0;
+
+    for (int i = 1; i <= n / 2; i++) {
+        if (n % i == 0) {
+            sum += i;
+        }
+    }
+
+    boolean isPerfect = (sum == n);
+%>
+
+<h2>
+<%
+    if (isPerfect) {
+        out.println(n + " is a Perfect Number");
+    } else {
+        out.println(n + " is NOT a Perfect Number");
+    }
+%>
+</h2>
+
+</body>
+</html>
+
+2. Write a Java Program to create a PROJECT table with field’s project_id, Project_name,
+Project_description, Project_Status. Insert values in the table. Display all the details of
+the PROJECT table in a tabular format on the screen.(using swing)
+
+
+import javax.swing.*;
+import java.awt.*;
+import java.sql.*;
+
+public class ProjectSwingDB extends JFrame {
+
+    JTextArea area;
+
+    public ProjectSwingDB() {
+        setTitle("PROJECT TABLE DATA");
+        setSize(600, 400);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        area = new JTextArea();
+        area.setFont(new Font("Monospaced", Font.PLAIN, 14));
+
+        add(new JScrollPane(area));
+
+        setVisible(true);
+
+        fetchData();
+    }
+
+    public void fetchData() {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            Statement stmt = con.createStatement();
+
+            // Create table
+            String createTable =
+                "CREATE TABLE IF NOT EXISTS PROJECT (" +
+                "project_id INT PRIMARY KEY, " +
+                "project_name VARCHAR(50), " +
+                "project_description VARCHAR(100), " +
+                "project_status VARCHAR(20))";
+
+            stmt.executeUpdate(createTable);
+
+            // Insert values
+            stmt.executeUpdate("INSERT IGNORE INTO PROJECT VALUES (1,'AI System','AI based project','Completed')");
+            stmt.executeUpdate("INSERT IGNORE INTO PROJECT VALUES (2,'Library App','Java Swing app','Ongoing')");
+            stmt.executeUpdate("INSERT IGNORE INTO PROJECT VALUES (3,'Bank System','DBMS project','Completed')");
+
+            // Display data
+            ResultSet rs = stmt.executeQuery("SELECT * FROM PROJECT");
+
+            area.setText("PROJECT TABLE DETAILS\n\n");
+
+            area.append(String.format("%-10s %-15s %-25s %-15s\n",
+                    "ID", "NAME", "DESCRIPTION", "STATUS"));
+            area.append("-------------------------------------------------------------------\n");
+
+            while (rs.next()) {
+                area.append(String.format("%-10d %-15s %-25s %-15s\n",
+                        rs.getInt(1),
+                        rs.getString(2),
+                        rs.getString(3),
+                        rs.getString(4)));
+            }
+
+            con.close();
+
+        } catch (Exception e) {
+            area.setText("Error: " + e.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        new ProjectSwingDB();
+    }
+}

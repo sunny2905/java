@@ -1,0 +1,122 @@
+q1 Write a Java program to display all the alphabets between ‘A’ to ‘Z’ after every 2
+seconds.
+
+public class AlphabetDelay {
+    public static void main(String[] args) {
+        for (char ch = 'A'; ch <= 'Z'; ch++) {
+            System.out.println(ch);
+            try {
+                Thread.sleep(2000); // 2000 milliseconds = 2 seconds
+            } catch (InterruptedException e) {
+                System.out.println("Thread interrupted");
+            }
+        }
+    }
+}
+
+
+2. Write a Java program to accept the details of Employee (Eno, EName, Designation,
+Salary) from a user and store it into the database. (Use Swing)
+ 
+sql
+CREATE DATABASE company;
+
+USE company;
+
+CREATE TABLE employee (
+    eno INT PRIMARY KEY,
+    ename VARCHAR(50),
+    designation VARCHAR(50),
+    salary DOUBLE
+);
+
+javaimport javax.swing.*;
+import java.awt.event.*;
+import java.sql.*;
+
+public class EmployeeForm extends JFrame implements ActionListener {
+
+    JTextField t1, t2, t3, t4;
+    JButton btn;
+
+    public EmployeeForm() {
+        setTitle("Employee Form");
+        setLayout(null);
+
+        JLabel l1 = new JLabel("Employee No:");
+        l1.setBounds(50, 50, 120, 30);
+        add(l1);
+
+        t1 = new JTextField();
+        t1.setBounds(180, 50, 150, 30);
+        add(t1);
+
+        JLabel l2 = new JLabel("Name:");
+        l2.setBounds(50, 100, 120, 30);
+        add(l2);
+
+        t2 = new JTextField();
+        t2.setBounds(180, 100, 150, 30);
+        add(t2);
+
+        JLabel l3 = new JLabel("Designation:");
+        l3.setBounds(50, 150, 120, 30);
+        add(l3);
+
+        t3 = new JTextField();
+        t3.setBounds(180, 150, 150, 30);
+        add(t3);
+
+        JLabel l4 = new JLabel("Salary:");
+        l4.setBounds(50, 200, 120, 30);
+        add(l4);
+
+        t4 = new JTextField();
+        t4.setBounds(180, 200, 150, 30);
+        add(t4);
+
+        btn = new JButton("Save");
+        btn.setBounds(130, 260, 100, 30);
+        add(btn);
+
+        btn.addActionListener(this);
+
+        setSize(400, 350);
+        setVisible(true);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        try {
+            int eno = Integer.parseInt(t1.getText());
+            String name = t2.getText();
+            String desig = t3.getText();
+            double salary = Double.parseDouble(t4.getText());
+
+            // Database connection
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/company", "root", "password");
+
+            String query = "INSERT INTO employee VALUES (?, ?, ?, ?)";
+            PreparedStatement pst = con.prepareStatement(query);
+
+            pst.setInt(1, eno);
+            pst.setString(2, name);
+            pst.setString(3, desig);
+            pst.setDouble(4, salary);
+
+            pst.executeUpdate();
+
+            JOptionPane.showMessageDialog(this, "Record Inserted Successfully!");
+
+            con.close();
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        new EmployeeForm();
+    }
+}

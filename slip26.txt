@@ -1,0 +1,86 @@
+1. Write a Java program to delete the details of given employee (ENo EName Salary).
+Accept employee ID through command line. (Use PreparedStatement Interface)
+
+import java.sql.*;
+
+public class DeleteEmployee {
+    public static void main(String[] args) {
+
+        if (args.length == 0) {
+            System.out.println("Please provide Employee ID");
+            return;
+        }
+
+        int eno = Integer.parseInt(args[0]);
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            PreparedStatement ps = con.prepareStatement(
+                "DELETE FROM Employee WHERE ENo = ?");
+
+            ps.setInt(1, eno);
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Employee deleted successfully");
+            } else {
+                System.out.println("Employee not found");
+            }
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+
+2. Write a JSP program to calculate sum of first and last digit of a given number. Display
+sum in Red Color with font size 18. 
+
+<html>
+<head>
+    <title>First and Last Digit Sum</title>
+</head>
+<body>
+
+<form method="post">
+    Enter Number:
+    <input type="text" name="num">
+    <input type="submit" value="Calculate">
+</form>
+
+<%
+    String nstr = request.getParameter("num");
+
+    if (nstr != null && !nstr.equals("")) {
+
+        int n = Integer.parseInt(nstr);
+
+        int last = n % 10;
+        int first = n;
+
+        while (first >= 10) {
+            first = first / 10;
+        }
+
+        int sum = first + last;
+%>
+
+<p style="color:red; font-size:18px;">
+    Sum of first and last digit = <%= sum %>
+</p>
+
+<%
+    }
+%>
+
+</body>
+</html>
+

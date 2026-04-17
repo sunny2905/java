@@ -1,0 +1,107 @@
+1. Write a Java program for a simple search engine. Accept a string to be searched. Search
+the string in all text files in the current folder. Use a separate thread for each file. The
+result should display the filename and line number where the string is found
+
+import java.io.*;
+import java.util.*;
+
+class SearchTask extends Thread {
+    String fileName;
+    String search;
+
+    SearchTask(String fileName, String search) {
+        this.fileName = fileName;
+        this.search = search;
+    }
+
+    public void run() {
+        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+
+            String line;
+            int lineNo = 0;
+
+            while ((line = br.readLine()) != null) {
+                lineNo++;
+
+                if (line.contains(search)) {
+                    System.out.println("Found in file: " + fileName +
+                                       " at line: " + lineNo +
+                                       " -> " + line);
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error reading file: " + fileName);
+        }
+    }
+}
+
+public class SimpleSearchEngine {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter string to search: ");
+        String search = sc.nextLine();
+
+        File folder = new File(".");
+
+        File[] files = folder.listFiles();
+
+        if (files == null) return;
+
+        for (File f : files) {
+            if (f.isFile() && f.getName().endsWith(".txt")) {
+                SearchTask t = new SearchTask(f.getName(), search);
+                t.start();
+            }
+        }
+    }
+}
+
+
+2. Write a JSP program to calculate sum of first and last digit of a given number. Display
+sum in Red Color with font size 18. 
+
+
+<%@ page import="java.io.*" %>
+<html>
+<head>
+    <title>Sum of First and Last Digit</title>
+</head>
+<body>
+
+<form method="post">
+    Enter Number:
+    <input type="text" name="num">
+    <input type="submit" value="Calculate">
+</form>
+
+<%
+    String str = request.getParameter("num");
+
+    if (str != null && !str.equals("")) {
+
+        int n = Integer.parseInt(str);
+        int lastDigit = n % 10;
+
+        int firstDigit = n;
+
+        while (firstDigit >= 10) {
+            firstDigit = firstDigit / 10;
+        }
+
+        int sum = firstDigit + lastDigit;
+%>
+
+<p style="color:red; font-size:18px;">
+    Sum of first and last digit is: <%= sum %>
+</p>
+
+<%
+    }
+%>
+
+</body>
+</html>
+

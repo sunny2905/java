@@ -1,0 +1,120 @@
+1. Design an HTML page which passes customer number to a search servlet. The servlet
+searches for the customer number in a database (customer table) and returns customer
+details if found the number otherwise display error message.
+
+index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Customer</title>
+</head>
+<body>
+
+    <h2>Search Customer Details</h2>
+
+    <form action="SearchCustomerServlet" method="post">
+        Enter Customer Number:
+        <input type="text" name="cno" required />
+        <input type="submit" value="Search" />
+    </form>
+
+</body>
+</html>
+
+servlet.java
+
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.sql.*;
+
+public class SearchCustomerServlet extends HttpServlet {
+
+    public void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        int cno = Integer.parseInt(request.getParameter("cno"));
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/company", "root", "password");
+
+            PreparedStatement ps = con.prepareStatement(
+                "SELECT * FROM customer WHERE cno = ?");
+
+            ps.setInt(1, cno);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                out.println("<h2>Customer Details</h2>");
+                out.println("Customer No: " + rs.getInt("cno") + "<br>");
+                out.println("Name: " + rs.getString("cname") + "<br>");
+                out.println("City: " + rs.getString("city") + "<br>");
+                out.println("Phone: " + rs.getString("phone") + "<br>");
+            } else {
+                out.println("<h3 style='color:red;'>Customer Not Found</h3>");
+            }
+
+            con.close();
+
+        } catch (Exception e) {
+            out.println("<h3 style='color:red;'>Error: " + e.getMessage() + "</h3>");
+        }
+    }
+}
+
+
+2. Write a Java program to display information about all columns in the DONAR table
+using ResultSetMetaData. 
+
+import java.sql.*;
+
+public class DonarMetaData {
+    public static void main(String[] args) {
+        try {
+            // Load driver
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            // Connect to database
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            Statement stmt = con.createStatement();
+
+            // Query DONAR table
+            ResultSet rs = stmt.executeQuery("SELECT * FROM DONAR");
+
+            // Get metadata
+            ResultSetMetaData rsmd = rs.getMetaData();
+
+            int columnCount = rsmd.getColumnCount();
+
+            System.out.println("DONAR Table Column Information:");
+
+            for (int i = 1; i <= columnCount; i++) {
+                System.out.println("---------------------------");
+                System.out.println("Column Number: " + i);
+                System.out.println("Column Name: " + rsmd.getColumnName(i));
+                System.out.println("Column Type: " + rsmd.getColumnTypeName(i));
+                System.out.println("Display Size: " + rsmd.getColumnDisplaySize(i));
+            }
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
+
+
+
+
+

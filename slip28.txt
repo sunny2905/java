@@ -1,0 +1,64 @@
+1. Write a JSP script to accept a String from a user and display it in reverse order
+
+<html>
+<head>
+    <title>Reverse String</title>
+</head>
+<body>
+
+<form method="post">
+    Enter String:
+    <input type="text" name="str">
+    <input type="submit" value="Reverse">
+</form>
+
+<%
+    String s = request.getParameter("str");
+
+    if (s != null) {
+        String rev = "";
+
+        for (int i = s.length() - 1; i >= 0; i--) {
+            rev += s.charAt(i);
+        }
+%>
+
+<h3>Reversed String: <%= rev %></h3>
+
+<%
+    }
+%>
+
+</body>
+</html>
+
+
+2. Write a java program to display name of currently executing Thread in multithreading
+
+
+
+class MyThread extends Thread {
+
+    public void run() {
+        System.out.println("Currently executing thread: " +
+                Thread.currentThread().getName());
+    }
+}
+
+public class CurrentThreadName {
+    public static void main(String[] args) {
+
+        MyThread t1 = new MyThread();
+        MyThread t2 = new MyThread();
+
+        t1.setName("Thread-A");
+        t2.setName("Thread-B");
+
+        t1.start();
+        t2.start();
+
+        // Main thread
+        System.out.println("Currently executing thread: " +
+                Thread.currentThread().getName());
+    }
+}

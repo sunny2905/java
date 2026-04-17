@@ -1,0 +1,70 @@
+1. Write a Java program to display information about all columns in the DONAR table
+using ResultSetMetaData. 
+
+import java.sql.*;
+
+public class DonarMetaData {
+    public static void main(String[] args) {
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            Statement stmt = con.createStatement();
+
+            ResultSet rs = stmt.executeQuery("SELECT * FROM DONAR");
+
+            ResultSetMetaData rsmd = rs.getMetaData();
+
+            int colCount = rsmd.getColumnCount();
+
+            System.out.println("DONAR TABLE COLUMN INFORMATION");
+
+            for (int i = 1; i <= colCount; i++) {
+                System.out.println("--------------------------");
+                System.out.println("Column Number: " + i);
+                System.out.println("Column Name: " + rsmd.getColumnName(i));
+                System.out.println("Column Type: " + rsmd.getColumnTypeName(i));
+                System.out.println("Display Size: " + rsmd.getColumnDisplaySize(i));
+            }
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+
+2. Write a Java program to create LinkedList of integer objects and perform the following:
+i. Add element at first position
+ii. Delete last element
+iii. Display the size of link list
+
+
+import java.util.*;
+
+public class LinkedListIntegerDemo {
+    public static void main(String[] args) {
+
+        LinkedList<Integer> list = new LinkedList<>();
+
+        list.add(10);
+        list.add(20);
+        list.add(30);
+        list.add(40);
+
+        // i. Add element at first position
+        list.addFirst(5);
+
+        // ii. Delete last element
+        list.removeLast();
+
+        // iii. Display size of linked list
+        System.out.println("Linked List: " + list);
+        System.out.println("Size of Linked List: " + list.size());
+    }
+}

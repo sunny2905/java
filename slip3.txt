@@ -1,0 +1,89 @@
+1. Write a JSP program to display the details of Patient (PNo, PName, Address, age,
+disease) in tabular form on browser. 
+
+<%@ page import="java.util.*" %>
+<html>
+<head>
+    <title>Patient Details</title>
+</head>
+<body>
+
+<h2>Patient Details</h2>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>PNo</th>
+        <th>PName</th>
+        <th>Address</th>
+        <th>Age</th>
+        <th>Disease</th>
+    </tr>
+
+<%
+    // Sample data (you can replace with database input)
+    class Patient {
+        int pno, age;
+        String name, address, disease;
+
+        Patient(int pno, String name, String address, int age, String disease) {
+            this.pno = pno;
+            this.name = name;
+            this.address = address;
+            this.age = age;
+            this.disease = disease;
+        }
+    }
+
+    List<Patient> list = new ArrayList<>();
+    list.add(new Patient(1, "Rahul", "Pune", 25, "Fever"));
+    list.add(new Patient(2, "Amit", "Mumbai", 30, "Cold"));
+    list.add(new Patient(3, "Sneha", "Nashik", 28, "Flu"));
+
+    for (Patient p : list) {
+%>
+    <tr>
+        <td><%= p.pno %></td>
+        <td><%= p.name %></td>
+        <td><%= p.address %></td>
+        <td><%= p.age %></td>
+        <td><%= p.disease %></td>
+    </tr>
+<%
+    }
+%>
+
+</table>
+
+</body>
+</html>
+
+
+2. Write a Java program to create LinkedList of String objects and perform the following:
+i. Add element at the end of the list
+ii. Delete first element of the list
+iii. Display the contents of list in reverse order
+
+import java.util.*;
+
+public class LinkedListDemo {
+    public static void main(String[] args) {
+        LinkedList<String> list = new LinkedList<>();
+
+        // i. Add element at the end of the list
+        list.add("Apple");
+        list.add("Banana");
+        list.add("Cherry");
+        list.add("Mango");
+
+        // ii. Delete first element of the list
+        list.removeFirst();
+
+        // iii. Display the contents of list in reverse order
+        System.out.println("List in reverse order:");
+        Iterator<String> itr = list.descendingIterator();
+        while (itr.hasNext()) {
+            System.out.println(itr.next());
+        }
+    }
+}
+

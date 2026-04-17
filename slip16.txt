@@ -1,0 +1,102 @@
+1. Write a java program to create a TreeSet, add some colors (String) and print out the
+content of TreeSet in ascending order. 
+
+import java.util.*;
+
+public class TreeSetColors {
+    public static void main(String[] args) {
+
+        TreeSet<String> colors = new TreeSet<>();
+
+        colors.add("Red");
+        colors.add("Blue");
+        colors.add("Green");
+        colors.add("Yellow");
+        colors.add("Orange");
+
+        System.out.println("Colors in ascending order:");
+
+        for (String color : colors) {
+            System.out.println(color);
+        }
+    }
+}
+
+2. Write a Java program to accept the details of Teacher (TNo, TName, Subject). Insert at
+least 5 Records into Teacher Table and display the details of Teacher who is teaching
+“JAVA” Subject. (Use PreparedStatement Interface) 
+
+import java.sql.*;
+
+public class TeacherPreparedStatement {
+    public static void main(String[] args) {
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            // Create table
+            Statement stmt = con.createStatement();
+            stmt.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS Teacher (" +
+                "TNo INT PRIMARY KEY, " +
+                "TName VARCHAR(50), " +
+                "Subject VARCHAR(50))"
+            );
+
+            // Insert records using PreparedStatement
+            String insertQuery = "INSERT INTO Teacher VALUES (?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(insertQuery);
+
+            ps.setInt(1, 1);
+            ps.setString(2, "Amit");
+            ps.setString(3, "JAVA");
+            ps.executeUpdate();
+
+            ps.setInt(1, 2);
+            ps.setString(2, "Ravi");
+            ps.setString(3, "C");
+            ps.executeUpdate();
+
+            ps.setInt(1, 3);
+            ps.setString(2, "Sneha");
+            ps.setString(3, "JAVA");
+            ps.executeUpdate();
+
+            ps.setInt(1, 4);
+            ps.setString(2, "Pooja");
+            ps.setString(3, "Python");
+            ps.executeUpdate();
+
+            ps.setInt(1, 5);
+            ps.setString(2, "Kiran");
+            ps.setString(3, "JAVA");
+            ps.executeUpdate();
+
+            // Display teachers teaching JAVA
+            PreparedStatement ps2 =
+                con.prepareStatement("SELECT * FROM Teacher WHERE Subject = ?");
+
+            ps2.setString(1, "JAVA");
+
+            ResultSet rs = ps2.executeQuery();
+
+            System.out.println("Teachers teaching JAVA:");
+
+            while (rs.next()) {
+                System.out.println(
+                    rs.getInt("TNo") + " " +
+                    rs.getString("TName") + " " +
+                    rs.getString("Subject")
+                );
+            }
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}

@@ -1,0 +1,88 @@
+1. Write a Java program to display information about the database and list all the tables in
+the database. (Use DatabaseMetaData). 
+
+import java.sql.*;
+
+public class DatabaseInfo {
+    public static void main(String[] args) {
+        try {
+            // Load driver
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            // Connect to database
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/test", "root", "password");
+
+            // Get DatabaseMetaData
+            DatabaseMetaData dbmd = con.getMetaData();
+
+            System.out.println("DATABASE INFORMATION");
+            System.out.println("---------------------");
+            System.out.println("Database Product Name: " + dbmd.getDatabaseProductName());
+            System.out.println("Database Product Version: " + dbmd.getDatabaseProductVersion());
+            System.out.println("Driver Name: " + dbmd.getDriverName());
+            System.out.println("Driver Version: " + dbmd.getDriverVersion());
+
+            System.out.println("\nLIST OF TABLES");
+            System.out.println("---------------------");
+
+            ResultSet rs = dbmd.getTables(null, null, "%", new String[] { "TABLE" });
+
+            while (rs.next()) {
+                System.out.println(rs.getString("TABLE_NAME"));
+            }
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+
+2. Write a Java program to show lifecycle (creation, sleep, and dead) of a thread. Program
+should print randomly the name of thread and value of sleep time. The name of the
+thread should be hard coded through constructor. The sleep time of a thread will be a
+random integer in the range 0 to 4999. 
+
+
+import java.util.Random;
+
+class LifeThread extends Thread {
+    String threadName;
+
+    LifeThread(String name) {
+        this.threadName = name;
+    }
+
+    public void run() {
+        try {
+            System.out.println(threadName + " : CREATED");
+
+            Random r = new Random();
+
+            int sleepTime = r.nextInt(5000); // 0 to 4999
+            System.out.println(threadName + " : SLEEPING for " + sleepTime + " ms");
+
+            Thread.sleep(sleepTime);
+
+            System.out.println(threadName + " : DEAD");
+
+        } catch (InterruptedException e) {
+            System.out.println(e);
+        }
+    }
+}
+
+public class ThreadLifeCycle {
+    public static void main(String[] args) {
+        LifeThread t1 = new LifeThread("Thread-A");
+        LifeThread t2 = new LifeThread("Thread-B");
+        LifeThread t3 = new LifeThread("Thread-C");
+
+        t1.start();
+        t2.start();
+        t3.start();
+    }
+}
